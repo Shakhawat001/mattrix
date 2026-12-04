@@ -5,10 +5,10 @@ export type BarRow = { label: string; value: number; note?: string }
 /**
  * Ranked categories as thin horizontal bars. One series, so every bar wears the same hue
  * (color is not spent re-encoding what length already shows) and there is no legend: the
- * card's title says what is counted. Length is relative to the longest bar; the text gives
+ * card's title says what is counted. The hue is the measure's meaning (red for uninstalls). Length is relative to the longest bar; the text gives
  * the count and the share of the total.
  */
-export function BarList({ rows, color = "var(--series-1)", empty = "Nothing to show for this range." }: { rows: BarRow[]; color?: string; empty?: string }) {
+export function BarList({ rows, color, empty = "Nothing to show for this range." }: { rows: BarRow[]; color: string; empty?: string }) {
   const total = rows.reduce((sum, r) => sum + r.value, 0)
   const max = Math.max(1, ...rows.map((r) => r.value))
   if (rows.length === 0 || total === 0) return <p className="py-4 text-sm text-muted-foreground">{empty}</p>

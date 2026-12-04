@@ -50,12 +50,14 @@ export function KpiCard({
   compared,
   caption,
   points,
+  accent,
 }: {
   id: MetricId
   kpis: Kpis
   compared: Kpis | null
   caption: string
   points: SeriesPoint[]
+  accent: string
 }) {
   const def = METRICS[id]
   const value = metricValue(kpis, id)
@@ -85,7 +87,7 @@ export function KpiCard({
               <Delta change={describeChange(value, before, def)} />
             </div>
           ) : null}
-          <Sparkline values={spark} width={80} height={32} />
+          <Sparkline values={spark} color={accent} width={80} height={32} />
         </CardAction>
       </CardHeader>
       {compared ? (
@@ -107,6 +109,7 @@ export function StatGrid({
   compared,
   caption,
   points,
+  accent,
   columns = 4,
 }: {
   ids: MetricId[]
@@ -114,6 +117,8 @@ export function StatGrid({
   compared: Kpis | null
   caption: string
   points: SeriesPoint[]
+  /** The sparklines' end dot: the app's own hue on its pages, ink on the all-apps page. */
+  accent: string
   columns?: keyof typeof COLUMNS
 }) {
   // A lighter tint than the block's /5, so the muted footer text keeps 4.5:1 against it.
@@ -125,7 +130,7 @@ export function StatGrid({
       )}
     >
       {ids.map((id) => (
-        <KpiCard key={id} id={id} kpis={kpis} compared={compared} caption={caption} points={points} />
+        <KpiCard key={id} id={id} kpis={kpis} compared={compared} caption={caption} points={points} accent={accent} />
       ))}
     </div>
   )

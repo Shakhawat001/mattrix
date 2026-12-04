@@ -67,7 +67,7 @@ export function ChartCard({ title, description, data, kind, granularity, height 
                 ))}
                 {data.compare ? (
                   <li className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <span className="h-0.5 w-3 shrink-0 bg-muted-foreground" aria-hidden />
+                    <span className="w-3 shrink-0 border-t-2 border-dashed border-muted-foreground" aria-hidden />
                     {data.compare.label}
                   </li>
                 ) : null}

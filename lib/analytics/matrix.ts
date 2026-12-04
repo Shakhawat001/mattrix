@@ -52,7 +52,7 @@ export function buildMatrix(
   const total: BuiltRow = {
     id: "total",
     label: "All apps",
-    color: "var(--series-other)",
+    color: "var(--foreground)",
     href: "",
     values: pick(kpisFor(everything, range, together(retention)), columns),
     before: compared ? pick(kpisFor(everything, compared, together(comparedRetention)), columns) : null,

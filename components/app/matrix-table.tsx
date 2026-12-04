@@ -137,7 +137,7 @@ export function MatrixTable({ rows, total, columns, title, description }: { rows
                   {columns.map((id) => cell(total, id))}
                   <td className="px-3 py-1.5 text-right align-middle">
                     <div className="flex justify-end">
-                      <Sparkline values={total.spark} width={80} height={28} />
+                      <Sparkline values={total.spark} color="var(--foreground)" width={80} height={28} />
                     </div>
                   </td>
                 </tr>

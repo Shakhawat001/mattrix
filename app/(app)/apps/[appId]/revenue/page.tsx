@@ -11,8 +11,7 @@ import type { SearchParams } from "@/lib/analytics/page-params"
 import { getConnections, getPlanMix } from "@/lib/analytics/queries"
 import { formatRange } from "@/lib/analytics/range"
 import { loadDashboard } from "@/lib/analytics/scope"
-import { slotColor } from "@/lib/analytics/series"
-import { EARNINGS_SPLIT, MRR_MOVEMENT, readers, single, totals } from "@/lib/analytics/view"
+import { MRR_MOVEMENT, earningsSplit, readers, single, totals } from "@/lib/analytics/view"
 import { getDb } from "@/lib/db/client"
 import { requireSession } from "@/lib/auth/dal"
 
@@ -59,16 +58,16 @@ export default async function RevenuePage({ params, searchParams }: { params: Pr
         </Note>
       ) : null}
 
-      <StatGrid ids={["mrr", "arr", "arpu", "ltv"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["netNewMrr", "nrr", "grr", "revenueChurnRate"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["charged", "grossEarned", "fees", "netEarned"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["feeRate", "refunded", "credits"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} columns={3} />
+      <StatGrid ids={["mrr", "arr", "arpu", "ltv"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["netNewMrr", "nrr", "grr", "revenueChurnRate"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["charged", "grossEarned", "fees", "netEarned"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["feeRate", "refunded", "credits"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} columns={3} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="MRR" description="Monthly recurring revenue at the end of each period." data={single(rows, p.range, gran, { key: "mrr", label: "MRR", color: slotColor(0), read: readers.mrr }, "money", comparison)} kind="area" granularity={gran} />
+        <ChartCard title="MRR" description="Monthly recurring revenue at the end of each period." data={single(rows, p.range, gran, { key: "mrr", label: "MRR", color: d.accent, read: readers.mrr }, "money", comparison)} kind="area" granularity={gran} />
         <ChartCard title="MRR movement" description="New and expansion MRR above zero, contraction and churn below." data={totals(rows, p.range, gran, MRR_MOVEMENT, "money")} kind="diverge" granularity={gran} />
-        <ChartCard title="Earnings after Shopify's fees" description="Net earnings and Shopify's fees together make the gross earnings." data={totals(rows, p.range, gran, EARNINGS_SPLIT, "money")} kind="stack" granularity={gran} />
-        <ChartCard title="Charged" description="What merchants were billed, before Shopify's fees and any credit, on the day of each charge." data={single(rows, p.range, gran, { key: "charged", label: "Charged", color: slotColor(0), read: readers.charged }, "money")} kind="stack" granularity={gran} />
+        <ChartCard title="Earnings after Shopify's fees" description="Net earnings and Shopify's fees together make the gross earnings." data={totals(rows, p.range, gran, earningsSplit(d.accent), "money")} kind="stack" granularity={gran} />
+        <ChartCard title="Charged" description="What merchants were billed, before Shopify's fees and any credit, on the day of each charge." data={single(rows, p.range, gran, { key: "charged", label: "Charged", color: d.accent, read: readers.charged }, "money")} kind="stack" granularity={gran} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">

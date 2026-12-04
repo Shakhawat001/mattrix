@@ -12,7 +12,6 @@ import { getStays } from "@/lib/analytics/queries"
 import { formatRange } from "@/lib/analytics/range"
 import { getRevenueCohorts } from "@/lib/analytics/revenue-cohorts"
 import { loadDashboard } from "@/lib/analytics/scope"
-import { slotColor } from "@/lib/analytics/series"
 import { SUBS_AND_CANCELS, readers, single, totals } from "@/lib/analytics/view"
 import { getDb } from "@/lib/db/client"
 import { requireSession } from "@/lib/auth/dal"
@@ -37,12 +36,12 @@ export default async function RetentionPage({ params, searchParams }: { params: 
       <RebuildNotice />
       <PageHeader level={2} title="Retention" description={`Who stayed and who left, ${formatRange(p.range)}.`} />
 
-      <StatGrid ids={["nrr", "grr", "subChurnRate", "revenueChurnRate"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["uninstallRate", "canceledSubs", "newSubs", "trialSubs"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
+      <StatGrid ids={["nrr", "grr", "subChurnRate", "revenueChurnRate"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["uninstallRate", "canceledSubs", "newSubs", "trialSubs"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="Subscribers gained and lost" description="Cancellations are drawn below zero." data={totals(rows, p.range, gran, SUBS_AND_CANCELS, "int")} kind="diverge" granularity={gran} />
-        <ChartCard title="Subscribers" description="Shops on a paid plan at the end of each period." data={single(rows, p.range, gran, { key: "subs", label: "Subscribers", color: slotColor(0), read: readers.activeSubs }, "int", comparison)} kind="area" granularity={gran} />
+        <ChartCard title="Subscribers" description="Shops on a paid plan at the end of each period." data={single(rows, p.range, gran, { key: "subs", label: "Subscribers", color: d.accent, read: readers.activeSubs }, "int", comparison)} kind="area" granularity={gran} />
       </div>
 
       <Card>

@@ -1,7 +1,7 @@
 import { bucketSeries, seriesByApp, type MetricKey, type SeriesPoint, type DayRow } from "./aggregate"
 import type { MetricFormat, MetricId } from "./metrics-registry"
 import { bucketLabel, formatDate, type Granularity, type Range } from "./range"
-import { CAUSE_SERIES, MOVEMENT_SERIES, slotColor, type AppSeries, type SeriesDef } from "./series"
+import { CAUSE_SERIES, FLOW, MOVEMENT_SERIES, type AppSeries, type SeriesDef } from "./series"
 
 // Turns the rollup into what a chart draws: one object per bucket, keyed by series. These are
 // plain functions of rows, so they are tested without a browser.
@@ -35,7 +35,7 @@ export function byApp(rows: DayRow[], range: Range, granularity: Granularity, me
   return { points, series: apps.series, format }
 }
 
-export type TotalDef = { key: string; label: string; color: string; read: (point: SeriesPoint) => number }
+export type TotalDef = SeriesDef & { read: (point: SeriesPoint) => number }
 
 /** Several measures of all the chosen apps together, one series each. */
 export function totals(rows: DayRow[], range: Range, granularity: Granularity, defs: TotalDef[], format: MetricFormat): ChartData {
@@ -44,7 +44,7 @@ export function totals(rows: DayRow[], range: Range, granularity: Granularity, d
     for (const d of defs) datum[d.key] = d.read(p)
     return datum
   })
-  return { points, series: defs.map(({ key, label, color }) => ({ key, label, color })), format }
+  return { points, series: defs.map(({ key, label, color, negativeColor }) => (negativeColor ? { key, label, color, negativeColor } : { key, label, color })), format }
 }
 
 /** A single measure over time, optionally with the same measure over a comparison range behind it. */
@@ -146,22 +146,25 @@ export const CHURN_BY_CAUSE: TotalDef[] = [
 ]
 
 export const INSTALLS_AND_UNINSTALLS: TotalDef[] = [
-  { key: "installs", label: "Installs", color: slotColor(0), read: readers.installs },
-  { key: "uninstalls", label: "Uninstalls", color: slotColor(1), read: readers.negUninstalls },
+  { key: "installs", label: "Installs", color: FLOW.gain, read: readers.installs },
+  { key: "uninstalls", label: "Uninstalls", color: FLOW.loss, read: readers.negUninstalls },
 ]
 
 export const SUBS_AND_CANCELS: TotalDef[] = [
-  { key: "newSubs", label: "New subscribers", color: slotColor(0), read: readers.newSubs },
-  { key: "canceledSubs", label: "Canceled", color: slotColor(1), read: readers.negCanceledSubs },
+  { key: "newSubs", label: "New subscribers", color: FLOW.gain, read: readers.newSubs },
+  { key: "canceledSubs", label: "Canceled", color: FLOW.loss, read: readers.negCanceledSubs },
 ]
 
-export const EARNINGS_SPLIT: TotalDef[] = [
-  { key: "net", label: "Net earnings", color: slotColor(0), read: readers.netEarned },
-  { key: "fees", label: "Shopify fees", color: slotColor(1), read: readers.fees },
-]
+/** Net earnings in the app's own hue (they are its money), Shopify's fees in gray on top. */
+export function earningsSplit(appColor: string): TotalDef[] {
+  return [
+    { key: "net", label: "Net earnings", color: appColor, read: readers.netEarned },
+    { key: "fees", label: "Shopify fees", color: FLOW.neutral, read: readers.fees },
+  ]
+}
 
 export const TRIAL_FLOW: TotalDef[] = [
-  { key: "started", label: "Started", color: slotColor(0), read: readers.trialsStarted },
-  { key: "converted", label: "Converted", color: slotColor(1), read: readers.trialsConverted },
-  { key: "canceled", label: "Canceled", color: slotColor(2), read: readers.trialsCanceled },
+  { key: "started", label: "Started", color: FLOW.neutral, read: readers.trialsStarted },
+  { key: "converted", label: "Converted", color: FLOW.gain, read: readers.trialsConverted },
+  { key: "canceled", label: "Canceled", color: FLOW.loss, read: readers.trialsCanceled },
 ]

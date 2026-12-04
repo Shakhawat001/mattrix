@@ -10,7 +10,7 @@ import type { SearchParams } from "@/lib/analytics/page-params"
 import { getLifetimeStats } from "@/lib/analytics/queries"
 import { formatRange } from "@/lib/analytics/range"
 import { loadDashboard } from "@/lib/analytics/scope"
-import { slotColor } from "@/lib/analytics/series"
+import { FLOW } from "@/lib/analytics/series"
 import { INSTALLS_AND_UNINSTALLS, readers, single, totals } from "@/lib/analytics/view"
 import { getDb } from "@/lib/db/client"
 import { formatDays, formatInt, formatPercent } from "@/lib/format"
@@ -44,13 +44,13 @@ export default async function GrowthPage({ params, searchParams }: { params: Pro
         actions={<ExportLink params={{ kind: "daily", from: p.range.from, to: p.range.to, apps: appId }} label="Export daily numbers" />}
       />
 
-      <StatGrid ids={["activeInstalls", "installs", "uninstalls", "netInstalls"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["reinstalls", "uninstallRate"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} columns={2} />
+      <StatGrid ids={["activeInstalls", "installs", "uninstalls", "netInstalls"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["reinstalls", "uninstallRate"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} columns={2} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="Installs and uninstalls" description="Uninstalls are drawn below zero." data={totals(rows, p.range, gran, INSTALLS_AND_UNINSTALLS, "int")} kind="diverge" granularity={gran} />
-        <ChartCard title="Active installs" description="Shops that have the app installed." data={single(rows, p.range, gran, { key: "active", label: "Active installs", color: slotColor(0), read: readers.activeInstalls }, "int", comparison)} kind="area" granularity={gran} />
-        <ChartCard title="Net installs" description="Installs minus uninstalls in each period." data={totals(rows, p.range, gran, [{ key: "net", label: "Net installs", color: slotColor(0), read: readers.netInstalls }], "int")} kind="diverge" granularity={gran} />
+        <ChartCard title="Active installs" description="Shops that have the app installed." data={single(rows, p.range, gran, { key: "active", label: "Active installs", color: d.accent, read: readers.activeInstalls }, "int", comparison)} kind="area" granularity={gran} />
+        <ChartCard title="Net installs" description="Installs minus uninstalls in each period. A period that lost shops is drawn below zero." data={totals(rows, p.range, gran, [{ key: "net", label: "Net installs", color: FLOW.gain, negativeColor: FLOW.loss, read: readers.netInstalls }], "int")} kind="diverge" granularity={gran} />
 
         <Card>
           <CardHeader>
@@ -72,7 +72,7 @@ export default async function GrowthPage({ params, searchParams }: { params: Pro
                 </div>
               ))}
             </dl>
-            <BarList rows={buckets} empty="No uninstalls in this range." />
+            <BarList rows={buckets} color={FLOW.loss} empty="No uninstalls in this range." />
           </CardContent>
         </Card>
       </div>

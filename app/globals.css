@@ -129,58 +129,74 @@
 }
 
 /*
- * Chart colors. Defined once here and referenced as var(--series-N) everywhere, so light
- * and dark swap in one place. The eight hues are used in this fixed order, never cycled,
- * and each app keeps its slot (see lib/analytics/series.ts). The order and the steps were
- * checked with the dataviz palette validator against this theme's card surface in both
- * modes: adjacent CVD distance and normal-vision distance pass for all eight, and the
- * first three slots pass all-pairs. Light-mode aqua, yellow and magenta sit under 3:1
- * against white, so every chart ships a visible legend and a table view.
+ * Chart colors. Defined once here and referenced as var(--...) everywhere, so light and dark
+ * swap in one place. Every color has one job, the same on every page, so a color never means
+ * two things in two charts side by side:
+ *
+ *   --series-1..4   which app. Nothing else wears them. Handed out in this order by when an
+ *                   app was added, and an app keeps its hue on every page (lib/analytics/series.ts).
+ *   --flow-gain     a gain: new and expansion MRR, installs, new subscribers, converted trials.
+ *   --flow-loss     a loss: churn and contraction, uninstalls, cancellations.
+ *                   Each has a -soft step for the lesser of two gains or losses in one chart.
+ *   --flow-neutral  neither: a trial still running or started, Shopify's fees, "Other apps".
+ *   --seq-1..7      how much, in a heatmap: the gain green, light to dark, because more kept is good.
+ *
+ * Every set was checked with the dataviz palette validator against the card (#ffffff light,
+ * #171717 dark) in both modes, on the pairs that meet: the app hues in order; MRR movement
+ * (gain-soft, gain, loss-soft, loss); trials (neutral, gain, loss, all pairs); and the first
+ * two apps beside gain, loss and gray (all pairs), because the overview puts them side by side.
+ * All pass the CVD and normal-vision floors. The soft steps, amber, magenta and the light gray
+ * sit under 3:1 on white, so every chart ships a visible legend and a table view.
  */
 :root {
-  --series-1: #2a78d6;
-  --series-2: #eb6834;
-  --series-3: #1baf7a;
-  --series-4: #eda100;
-  --series-5: #e87ba4;
-  --series-6: #008300;
-  --series-7: #6250d6;
-  --series-8: #e34948;
-  --series-other: #898781;
+  --series-1: #2a78d6; /* blue */
+  --series-2: #eda100; /* amber */
+  --series-3: #6250d6; /* violet */
+  --series-4: #e87ba4; /* magenta */
 
-  /* One-hue sequential ramp for heatmaps, low to high, and the ink that reads on each step. */
-  --seq-1: #cde2fb; --seq-ink-1: #0b0b0b;
-  --seq-2: #9ec5f4; --seq-ink-2: #0b0b0b;
-  --seq-3: #6da7ec; --seq-ink-3: #0b0b0b;
-  --seq-4: #3987e5; --seq-ink-4: #0b0b0b;
-  --seq-5: #256abf; --seq-ink-5: #ffffff;
-  --seq-6: #184f95; --seq-ink-6: #ffffff;
-  --seq-7: #0d366b; --seq-ink-7: #ffffff;
+  --flow-gain: #00845a;
+  --flow-gain-soft: #6cc59a;
+  --flow-loss: #d63a3a;
+  --flow-loss-soft: #f09c85;
+  --flow-neutral: #a9a7a1;
+  --series-other: var(--flow-neutral);
 
-  /* Text for a change that is good or bad. Both clear 4.5:1 on the card. */
+  /* One-hue sequential ramp for heatmaps, low to high, and the ink that reads on each step (5.3:1 or more). */
+  --seq-1: #d4f4e4; --seq-ink-1: #0b0b0b;
+  --seq-2: #a7e4c6; --seq-ink-2: #0b0b0b;
+  --seq-3: #72d1a6; --seq-ink-3: #0b0b0b;
+  --seq-4: #3db787; --seq-ink-4: #0b0b0b;
+  --seq-5: #15976a; --seq-ink-5: #0b0b0b;
+  --seq-6: #0b7552; --seq-ink-6: #ffffff;
+  --seq-7: #03563a; --seq-ink-7: #ffffff;
+
+  /* Text for a change that is good or bad. Both clear 4.5:1 on the card. Text only, never a mark. */
   --delta-good: #006300;
   --delta-bad: #d03b3b;
 }
 
 .dark {
   --series-1: #3987e5;
-  --series-2: #d95926;
-  --series-3: #199e70;
-  --series-4: #c98500;
-  --series-5: #d55181;
-  --series-6: #008300;
-  --series-7: #9085e9;
-  --series-8: #e66767;
-  --series-other: #898781;
+  --series-2: #cc9200;
+  --series-3: #9085e9;
+  --series-4: #d55181;
+
+  /* In dark the soft steps are the darker ones, so they recede into the surface. */
+  --flow-gain: #2bb585;
+  --flow-gain-soft: #0f7a55;
+  --flow-loss: #e85d57;
+  --flow-loss-soft: #9c4434;
+  --flow-neutral: #636260;
+  --series-other: var(--flow-neutral);
 
   /* The ramp flips in dark so that "near zero" recedes into the surface. */
-  --seq-1: #0d366b; --seq-ink-1: #ffffff;
-  --seq-2: #184f95; --seq-ink-2: #ffffff;
-  --seq-3: #256abf; --seq-ink-3: #ffffff;
-  --seq-4: #3987e5; --seq-ink-4: #0b0b0b;
-  --seq-5: #6da7ec; --seq-ink-5: #0b0b0b;
-  --seq-6: #9ec5f4; --seq-ink-6: #0b0b0b;
-  --seq-7: #cde2fb; --seq-ink-7: #0b0b0b;
+  --seq-1: #03563a; --seq-ink-1: #ffffff;
+  --seq-2: #0b7552; --seq-ink-2: #ffffff;
+  --seq-3: #15976a; --seq-ink-3: #0b0b0b;
+  --seq-4: #3db787; --seq-ink-4: #0b0b0b;
+  --seq-5: #72d1a6; --seq-ink-5: #0b0b0b;
+  --seq-6: #a7e4c6; --seq-ink-6: #0b0b0b;
+  --seq-7: #d4f4e4; --seq-ink-7: #0b0b0b;
 
   --delta-good: #0ca30c;
   --delta-bad: #e66767;

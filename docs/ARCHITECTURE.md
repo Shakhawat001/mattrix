@@ -62,7 +62,7 @@ Every page is a server component. The date range, comparison, bucket size and ch
 
 Changing a filter pushes a new URL inside a React transition, so the page on screen stays, dimmed, until the new one is ready. There is no loading flash and no layout jump.
 
-The chart code follows three rules: color follows the thing it stands for (an app keeps its color when you filter others out), every chart has a table view with the same numbers, and a figure with nothing to divide by is shown as n/a.
+The chart code follows three rules: a color means one thing on every page (an app's hue only ever means that app, and keeps it when you filter others out; green is always a gain, red a loss, gray neither), every chart has a table view with the same numbers, and a figure with nothing to divide by is shown as n/a.
 
 ## Code map
 

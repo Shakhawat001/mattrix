@@ -18,6 +18,8 @@ export type ChartKind =
   | "diverge"
 
 const COMPARE_KEY = "__compare"
+/** The comparison range is dashed, so it never reads as a gray series of its own. */
+const COMPARE_DASH = "4 3"
 const SURFACE = "var(--card)"
 const GRID = "var(--border)"
 
@@ -31,9 +33,10 @@ const roundedBottom = (x: number, y: number, w: number, h: number, r: number) =>
 /**
  * One segment of a stacked column. Only the outermost segment on each side of zero has
  * rounded corners (the data end); everything touching the baseline or another segment is
- * square. A 2px stroke in the card color is the gap between segments, not a border.
+ * square. A 2px stroke in the card color is the gap between segments, not a border. A series
+ * whose sign is the point (net installs) draws its values below zero in its negative color.
  */
-function Segment({ x, y, width, height, fill, payload, dataKey, order }: SegmentProps & { order: string[] }) {
+function Segment({ x, y, width, height, fill, payload, dataKey, order, negativeFill }: SegmentProps & { order: string[]; negativeFill?: string }) {
   if (!width || !height) return null
   const value = Number(payload[dataKey])
   if (!value) return null
@@ -42,7 +45,7 @@ function Segment({ x, y, width, height, fill, payload, dataKey, order }: Segment
   const top = Math.min(y, y + height)
   const h = Math.abs(height)
   const r = isEnd ? Math.min(4, width / 2, h) : 0
-  return <path d={value > 0 ? roundedTop(x, top, width, h, r) : roundedBottom(x, top, width, h, r)} fill={fill} stroke={SURFACE} strokeWidth={2} />
+  return <path d={value > 0 ? roundedTop(x, top, width, h, r) : roundedBottom(x, top, width, h, r)} fill={value < 0 && negativeFill ? negativeFill : fill} stroke={SURFACE} strokeWidth={2} />
 }
 
 /** A marker on the last point only, with a ring in the card color so it stays legible over a line. */
@@ -82,8 +85,8 @@ function SeriesTooltip({
       return {
         key,
         label: isCompare ? (data.compare?.label ?? "Before") : (series?.label ?? key),
-        color: isCompare ? "var(--muted-foreground)" : (series?.color ?? "var(--muted-foreground)"),
         value: Number(entry.value),
+        color: isCompare ? "var(--muted-foreground)" : Number(entry.value) < 0 && series?.negativeColor ? series.negativeColor : (series?.color ?? "var(--muted-foreground)"),
       }
     })
 
@@ -100,7 +103,11 @@ function SeriesTooltip({
         {rows.map((row) => (
           <li key={row.key} className="flex items-center justify-between gap-6">
             <span className="flex items-center gap-2 text-muted-foreground">
-              <span className={row.key === COMPARE_KEY ? "h-0.5 w-2.5 shrink-0" : "size-2.5 shrink-0 rounded-[2px]"} style={{ background: row.color }} aria-hidden />
+              {row.key === COMPARE_KEY ? (
+                <span className="w-2.5 shrink-0 border-t-2 border-dashed" style={{ borderColor: row.color }} aria-hidden />
+              ) : (
+                <span className="size-2.5 shrink-0 rounded-[2px]" style={{ background: row.color }} aria-hidden />
+              )}
               {row.label}
             </span>
             <span className="font-medium text-foreground tabular-nums">{formatValue(row.value, data.format)}</span>
@@ -139,7 +146,7 @@ export function TimeChart({ data, kind, granularity, height = 256 }: { data: Cha
   )
 
   const compareLine = data.compare ? (
-    <Line dataKey={COMPARE_KEY} type="monotone" stroke="var(--muted-foreground)" strokeWidth={1.5} dot={false} activeDot={false} isAnimationActive={false} connectNulls />
+    <Line dataKey={COMPARE_KEY} type="monotone" stroke="var(--muted-foreground)" strokeWidth={1.5} strokeDasharray={COMPARE_DASH} dot={false} activeDot={false} isAnimationActive={false} connectNulls />
   ) : null
 
   const margin = { top: 8, right: 12, bottom: 0, left: 0 }
@@ -186,7 +193,7 @@ export function TimeChart({ data, kind, granularity, height = 256 }: { data: Cha
               fill={s.color}
               maxBarSize={24}
               isAnimationActive={false}
-              shape={(props: unknown) => <Segment {...(props as SegmentProps)} order={order} />}
+              shape={(props: unknown) => <Segment {...(props as SegmentProps)} order={order} negativeFill={s.negativeColor} />}
             />
           ))}
         </BarChart>

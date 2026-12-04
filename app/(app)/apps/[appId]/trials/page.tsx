@@ -9,7 +9,7 @@ import type { SearchParams } from "@/lib/analytics/page-params"
 import { getTrialStats } from "@/lib/analytics/queries"
 import { formatRange } from "@/lib/analytics/range"
 import { loadDashboard } from "@/lib/analytics/scope"
-import { slotColor } from "@/lib/analytics/series"
+import { FLOW } from "@/lib/analytics/series"
 import { TRIAL_FLOW, totals } from "@/lib/analytics/view"
 import { getDb } from "@/lib/db/client"
 import { formatDays, formatInt } from "@/lib/format"
@@ -30,7 +30,7 @@ export default async function TrialsPage({ params, searchParams }: { params: Pro
       <RebuildNotice />
       <PageHeader level={2} title="Trials" description={`Free trials and what became of them, ${formatRange(p.range)}. A trial converts when it ends with the subscription still open.`} />
 
-      <StatGrid ids={["trialsStarted", "trialsConverted", "trialsCanceled", "trialConversion"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
+      <StatGrid ids={["trialsStarted", "trialsConverted", "trialsCanceled", "trialConversion"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <ChartCard title="Trials over time" description="Trials started, converted to a paid charge, and canceled before one. Each is counted on the day it happened." data={totals(rows, p.range, gran, TRIAL_FLOW, "int")} kind="line" granularity={gran} />
@@ -45,9 +45,9 @@ export default async function TrialsPage({ params, searchParams }: { params: Pro
           <CardContent>
             <OutcomeBar
               parts={[
-                { label: "Converted to paid", value: trials.converted, color: slotColor(0) },
-                { label: "Canceled", value: trials.canceled, color: slotColor(1) },
-                { label: "Still running", value: trials.open, color: slotColor(2) },
+                { label: "Converted to paid", value: trials.converted, color: FLOW.gain },
+                { label: "Still running", value: trials.open, color: FLOW.neutral },
+                { label: "Canceled", value: trials.canceled, color: FLOW.loss },
               ]}
             />
           </CardContent>

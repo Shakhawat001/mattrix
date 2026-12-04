@@ -65,6 +65,7 @@ export function AppForm({ app }: { app: AppFormApp }) {
             Automatic
           </label>
         </div>
+        <p className="text-xs text-muted-foreground">Green and red mean gains and losses in every chart, so pick another hue.</p>
       </div>
 
       <div className="flex h-9 items-center gap-3">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { FLOW_KEYS, STOCK_KEYS, kpis, bucketSeries, type DayRow, type Flows, type Stocks } from "@/lib/analytics/aggregate"
 import { METRICS, type MetricId } from "@/lib/analytics/metrics-registry"
-import { OTHER_COLOR, OTHER_KEY, SLOT_COUNT, appColors, appSeries, slotColor, swatchColor } from "@/lib/analytics/series"
+import { FLOW, OTHER_COLOR, OTHER_KEY, SLOT_COUNT, appColors, appSeries, slotColor, swatchColor } from "@/lib/analytics/series"
 import { CARRIED_PARAMS, carriedQuery, compareLabel, selectionFrom, withParams } from "@/lib/analytics/url"
 import { SPARK, bucketTitle, byApp, readers, single, sparkValues, totals, CHURN_BY_CAUSE, INSTALLS_AND_UNINSTALLS, MRR_MOVEMENT } from "@/lib/analytics/view"
 
@@ -53,9 +53,9 @@ describe("app colors", () => {
     expect(colors.get("c")).toBe(slotColor(2))
   })
 
-  it("an app past the eighth with a chosen color is drawn in it, not folded", () => {
-    const all = Array.from({ length: 9 }, (_, i) => app(`app${i}`, i, i === 8 ? "#abcdef" : null))
-    expect(appSeries(all, appColors(all)).series.at(-1)).toMatchObject({ key: "app8", color: "#abcdef" })
+  it("an app past the last slot with a chosen color is drawn in it, not folded", () => {
+    const all = Array.from({ length: SLOT_COUNT + 1 }, (_, i) => app(`app${i}`, i, i === SLOT_COUNT ? "#abcdef" : null))
+    expect(appSeries(all, appColors(all)).series.at(-1)).toMatchObject({ key: `app${SLOT_COUNT}`, color: "#abcdef" })
   })
 
   it("has no Other series when every app has a color", () => {
@@ -109,10 +109,10 @@ describe("chart data", () => {
       { bucket: "2026-11-02", storeInactive: 300, merchantLeft: 700 },
       { bucket: "2026-11-09", storeInactive: 500, merchantLeft: 0 },
     ])
-    // Fixed hues in slot order, like MRR movement, so a cause keeps its color.
+    // Both causes are losses, so both are red, never an app's hue: the full red is the one you can act on.
     expect(data.series).toEqual([
-      { key: "storeInactive", label: "Store inactive", color: slotColor(0) },
-      { key: "merchantLeft", label: "Merchant left", color: slotColor(1) },
+      { key: "storeInactive", label: "Store inactive", color: FLOW.lossSoft },
+      { key: "merchantLeft", label: "Merchant left", color: FLOW.loss },
     ])
   })
 

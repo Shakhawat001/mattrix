@@ -7,6 +7,7 @@ import { SectionTitle } from "./page-header"
 
 /** Losses split by cause (the store went inactive, or the merchant left), and the stores Shopify deactivated and reactivated. */
 export function ChurnByCause({
+  accent,
   kpis,
   compared,
   caption,
@@ -15,6 +16,7 @@ export function ChurnByCause({
   range,
   granularity,
 }: {
+  accent: string
   kpis: Kpis
   compared: Kpis | null
   caption: string
@@ -34,6 +36,7 @@ export function ChurnByCause({
         compared={compared}
         caption={caption}
         points={points}
+        accent={accent}
       />
       <ChartCard
         title="Churned MRR by cause"

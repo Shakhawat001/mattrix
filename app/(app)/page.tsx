@@ -80,8 +80,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         actions={<ExportLink params={{ kind: "daily", from: params.range.from, to: params.range.to, apps: params.appIds.join(",") }} label="Export daily numbers" />}
       />
 
-      <StatGrid ids={["mrr", "activeInstalls", "activeSubs", "netNewMrr"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["nrr", "subChurnRate", "trialConversion", "charged"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
+      <StatGrid ids={["mrr", "activeInstalls", "activeSubs", "netNewMrr"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["nrr", "subChurnRate", "trialConversion", "charged"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
 
       <AtRiskCard data={atRisk} apps={shown} carry={carry} timeZone={params.timeZone} />
 

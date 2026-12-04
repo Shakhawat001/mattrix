@@ -12,7 +12,7 @@ import type { SearchParams } from "@/lib/analytics/page-params"
 import { getExplanations, getReasons } from "@/lib/analytics/queries"
 import { formatDate, formatRange } from "@/lib/analytics/range"
 import { loadDashboard } from "@/lib/analytics/scope"
-import { slotColor } from "@/lib/analytics/series"
+import { FLOW } from "@/lib/analytics/series"
 import { readers, totals } from "@/lib/analytics/view"
 import { getWinBack } from "@/lib/analytics/win-back"
 import { getDb } from "@/lib/db/client"
@@ -35,12 +35,12 @@ export default async function ChurnPage({ params, searchParams }: { params: Prom
       <RebuildNotice />
       <PageHeader level={2} title="Churn" description={`Why shops leave, ${formatRange(p.range)}.`} />
 
-      <StatGrid ids={["uninstalls", "uninstallRate", "canceledSubs", "churnedMrr"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
+      <StatGrid ids={["uninstalls", "uninstallRate", "canceledSubs", "churnedMrr"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
 
-      <ChurnByCause kpis={kpis} compared={comparedKpis} caption={caption} points={points} rows={rows} range={p.range} granularity={gran} />
+      <ChurnByCause accent={d.accent} kpis={kpis} compared={comparedKpis} caption={caption} points={points} rows={rows} range={p.range} granularity={gran} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="Uninstalls" description="Shops that removed the app in each period." data={totals(rows, p.range, gran, [{ key: "uninstalls", label: "Uninstalls", color: slotColor(0), read: readers.uninstalls }], "int")} kind="stack" granularity={gran} />
+        <ChartCard title="Uninstalls" description="Shops that removed the app in each period." data={totals(rows, p.range, gran, [{ key: "uninstalls", label: "Uninstalls", color: FLOW.loss, read: readers.uninstalls }], "int")} kind="stack" granularity={gran} />
 
         <Card>
           <CardHeader>
@@ -48,7 +48,7 @@ export default async function ChurnPage({ params, searchParams }: { params: Prom
             <CardDescription>From the survey Shopify shows a merchant when they uninstall. A shop can give more than one reason, and many give none.</CardDescription>
           </CardHeader>
           <CardContent>
-            <BarList rows={reasons.slice(0, 10).map((r) => ({ label: reasonLabel(r.reason), value: r.count }))} empty="No uninstalls in this range." />
+            <BarList rows={reasons.slice(0, 10).map((r) => ({ label: reasonLabel(r.reason), value: r.count }))} color={FLOW.loss} empty="No uninstalls in this range." />
           </CardContent>
         </Card>
       </div>

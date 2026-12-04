@@ -14,7 +14,7 @@ import type { SearchParams } from "@/lib/analytics/page-params"
 import { getPlanMix, getReasons } from "@/lib/analytics/queries"
 import { formatRange } from "@/lib/analytics/range"
 import { loadDashboard } from "@/lib/analytics/scope"
-import { slotColor } from "@/lib/analytics/series"
+import { FLOW } from "@/lib/analytics/series"
 import { carriedFrom } from "@/lib/analytics/url"
 import { INSTALLS_AND_UNINSTALLS, MRR_MOVEMENT, readers, single, totals } from "@/lib/analytics/view"
 import { getDb } from "@/lib/db/client"
@@ -42,14 +42,14 @@ export default async function AppOverviewPage({ params, searchParams }: { params
         actions={<ExportLink params={{ kind: "daily", from: p.range.from, to: p.range.to, apps: appId }} label="Export daily numbers" />}
       />
 
-      <StatGrid ids={["mrr", "activeSubs", "trialSubs", "activeInstalls"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
-      <StatGrid ids={["netNewMrr", "nrr", "subChurnRate", "trialConversion"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} />
+      <StatGrid ids={["mrr", "activeSubs", "trialSubs", "activeInstalls"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
+      <StatGrid ids={["netNewMrr", "nrr", "subChurnRate", "trialConversion"]} kpis={kpis} compared={comparedKpis} caption={caption} points={points} accent={d.accent} />
 
       <AtRiskCard data={atRisk} carry={carry} timeZone={p.timeZone} />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title="MRR" description="Monthly recurring revenue at the end of each period." data={single(rows, p.range, gran, { key: "mrr", label: "MRR", color: slotColor(0), read: readers.mrr }, "money", comparison)} kind="area" granularity={gran} />
-        <ChartCard title="Active installs" description="Shops that have the app installed." data={single(rows, p.range, gran, { key: "active", label: "Active installs", color: slotColor(0), read: readers.activeInstalls }, "int", comparison)} kind="area" granularity={gran} />
+        <ChartCard title="MRR" description="Monthly recurring revenue at the end of each period." data={single(rows, p.range, gran, { key: "mrr", label: "MRR", color: d.accent, read: readers.mrr }, "money", comparison)} kind="area" granularity={gran} />
+        <ChartCard title="Active installs" description="Shops that have the app installed." data={single(rows, p.range, gran, { key: "active", label: "Active installs", color: d.accent, read: readers.activeInstalls }, "int", comparison)} kind="area" granularity={gran} />
         <ChartCard title="MRR movement" description="New and expansion MRR above zero, contraction and churn below." data={totals(rows, p.range, gran, MRR_MOVEMENT, "money")} kind="diverge" granularity={gran} />
         <ChartCard title="Installs and uninstalls" description="Uninstalls are drawn below zero." data={totals(rows, p.range, gran, INSTALLS_AND_UNINSTALLS, "int")} kind="diverge" granularity={gran} />
       </div>
@@ -68,7 +68,7 @@ export default async function AppOverviewPage({ params, searchParams }: { params
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <BarList rows={reasons.slice(0, 5).map((r) => ({ label: r.reason, value: r.count }))} empty="No uninstalls in this range." />
+            <BarList rows={reasons.slice(0, 5).map((r) => ({ label: r.reason, value: r.count }))} color={FLOW.loss} empty="No uninstalls in this range." />
           </CardContent>
         </Card>
       </div>

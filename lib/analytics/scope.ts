@@ -7,7 +7,7 @@ import { addRetention, bucketSeries, kpisFor, type DayRow, type Kpis, type Reten
 import { loadPageParams, type PageParams, type SearchParams } from "./page-params"
 import { getDayRows, getRetention, listApps, readTimeZone, type AppInfo } from "./queries"
 import type { Range } from "./range"
-import { appColors, appSeries, type AppSeries } from "./series"
+import { TOTAL_COLOR, appColors, appSeries, swatchColor, type AppSeries } from "./series"
 import { COMPARE_OPTIONS, compareLabel } from "./url"
 
 // What almost every page starts with: the apps it may show, the range and comparison from
@@ -55,6 +55,8 @@ export type Dashboard = {
   colors: Map<string, string | null>
   /** The shown apps as chart series. */
   series: AppSeries
+  /** What this page's single-measure charts and sparklines wear: the app's own hue on an app's pages, ink on the all-apps page. */
+  accent: string
   params: PageParams
   rows: DayRow[]
   /** All shown apps together, one point per bucket. Sparklines read from this. */
@@ -99,6 +101,7 @@ export async function loadDashboard(searchParams: SearchParams, appId?: string):
     shown,
     colors,
     series: appSeries(shown, colors),
+    accent: appId ? swatchColor(colors, appId) : TOTAL_COLOR,
     params,
     rows,
     points: bucketSeries(rows, params.range, params.granularity),

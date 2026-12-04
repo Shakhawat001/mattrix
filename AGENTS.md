@@ -19,6 +19,6 @@ AppMetrics is a self-hosted, read-only metrics dashboard for Shopify app develop
 - Raw SQL (`db.execute`) returns timestamps as text, because Drizzle turns the driver's date parsing off. Read them with `lib/db/timestamps.ts`.
 - Rates such as churn and retention look at the shops that were there at the start of the range (`getRetention`), never at flows divided by a starting stock.
 - Never print or log a token, a password or a session. The Partner API is read-only: queries, never mutations.
-- Chart colors are the eight `--series-N` hues in `app/globals.css`, in that order, one per thing (an app keeps its color when others are filtered out). Do not add a ninth.
+- Every chart color has one job, the same on every page (`app/globals.css`, `lib/analytics/series.ts`). The four `--series-N` hues mean which app and nothing else, in that order (an app keeps its color when others are filtered out); on an app's pages its single-measure charts wear its hue (`d.accent`). Gains are `FLOW.gain`, losses `FLOW.loss` (each with a soft step), and `FLOW.neutral` gray is neither. Never color a measure with an app hue or an app with green or red, and do not add a fifth app hue.
 - `compose.coolify.yaml` is `compose.yaml` with Coolify's generated secrets. A change to one compose file goes into both.
 - Plain, direct English in the UI, docs and commits. No em dashes.

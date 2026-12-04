@@ -1,5 +1,5 @@
 // A tiny trend line for a stat tile. Drawn on the server as plain SVG: the line in the
-// recessive text color, the current end in the accent. It is decoration (the tile's number
+// recessive text color, the current end in the page's accent (the app's own hue on its pages). It is decoration (the tile's number
 // and change carry the meaning), so it is hidden from screen readers.
 
 const MAX_POINTS = 60
@@ -13,7 +13,7 @@ function sample(values: number[], max: number): number[] {
   return out
 }
 
-export function Sparkline({ values, width = 96, height = 36, color = "var(--series-1)" }: { values: number[]; width?: number; height?: number; color?: string }) {
+export function Sparkline({ values, color, width = 96, height = 36 }: { values: number[]; color: string; width?: number; height?: number }) {
   const data = sample(values, MAX_POINTS)
   if (data.length < 2) return null
 
